@@ -1,0 +1,16 @@
+{
+  "name": "spaceflow-showcase",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local-only capture and rendering tools for the SpaceFlow film",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "capture": "node capture.cjs",
+    "render": "node render.cjs",
+    "media": "node publish-media.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "playwright": "1.66.1"
+  }
+}

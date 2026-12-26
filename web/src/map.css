@@ -1,0 +1,158 @@
+.floor-frame {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 43%, #f6f8f4 0%, #edf2ee 73%, #eaf0ec 100%);
+  border-radius: 16px;
+  margin: 0 20px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.floor-scene {
+  position: relative;
+  aspect-ratio: 1.54;
+  overflow: hidden;
+  user-select: none;
+}
+.floor-scene canvas {
+  display: block;
+}
+.floor-scene.draggable {
+  cursor: grab;
+  touch-action: none;
+}
+.floor-scene.draggable:active {
+  cursor: grabbing;
+}
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  white-space: nowrap;
+  width: max-content;
+  min-width: 40px;
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 7px;
+  border: 1px solid #afc6b9;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px #193e2c20;
+  background: #fff;
+  color: #204737;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 740;
+  letter-spacing: -0.1px;
+  transition:
+    box-shadow 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.marker::after {
+  content: '';
+  position: absolute;
+  inset: -5px -3px;
+}
+.marker.taken {
+  background: #d5dfda;
+  color: #425a4e;
+  border-color: #bfcec5;
+}
+.marker.blocked {
+  background: #fce7bf;
+  color: #824900;
+  border-color: #dbae5e;
+}
+.marker.mine {
+  background: #345d9f;
+  color: #fff;
+  border-color: #345d9f;
+}
+.marker span {
+  font:
+    700 13px/1 Arial,
+    sans-serif;
+}
+.marker[aria-pressed='true'] {
+  z-index: 3;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 9px #0d412249;
+}
+.marker.available[aria-pressed='true'] {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.marker:hover,
+.marker:focus-visible {
+  z-index: 4;
+  transform: translate(-50%, -55%) scale(1.07);
+}
+.map-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  z-index: 6;
+  padding: 3px;
+  background: #fffffff5;
+  border: 1px solid #dce6de;
+  border-radius: 13px;
+  box-shadow: 0 3px 8px #2147300e;
+}
+.map-tools i {
+  width: 1px;
+  height: 16px;
+  background: #dce6de;
+  margin: 0 3px;
+}
+.map-tools button {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 32px;
+  border-radius: 9px;
+  color: #385848;
+}
+.map-tools button:hover:not(:disabled),
+.map-tools button[aria-pressed='true'] {
+  background: #e7f2ea;
+  color: #0a6848;
+}
+.map-tools button:disabled {
+  color: #b1beb7;
+}
+@media (max-width: 1190px) {
+  .marker {
+    padding: 0 5px;
+    font-size: 11px;
+    height: 23px;
+    min-width: 36px;
+  }
+  .floor-frame {
+    margin: 0 13px;
+  }
+  .floor-scene {
+    aspect-ratio: 1.46;
+  }
+}
+@media (max-width: 670px) {
+  .floor-frame {
+    overflow-x: auto;
+    margin: 0 10px;
+  }
+  .floor-scene {
+    width: 635px;
+    height: 442px;
+  }
+  .map-tools {
+    position: sticky;
+    width: fit-content;
+    left: 12px;
+    margin: -47px 0 7px 10px;
+    bottom: 7px;
+  }
+}

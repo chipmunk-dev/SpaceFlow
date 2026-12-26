@@ -1,0 +1,30 @@
+# Local secrets and user-specific tooling
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.sqlite
+*.sqlite3
+/.work/
+/.wrangler/
+/web/.wrangler/
+/api/AGENTS.md
+/api/boost.json
+# Generated material and local proof copies
+/tmp/
+/output/
+*.log
+*.tsbuildinfo
+/tools/showcase/node_modules/
+/web/node_modules/
+/web/dist/
+/web/dist-local/
+/web/playwright-report/
+/web/test-results/
+/web/.env*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,26 @@
+# Browser acceptance tests use a separate Compose project and a disposable MySQL instance.
+# docker compose -p spaceflow-qa -f compose.yaml -f compose.browser.yaml up -d --build --wait
+name: spaceflow-qa
+services:
+  db:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/mysql
+        tmpfs:
+          size: 536870912
+      - ./infra/mysql/init.sql:/docker-entrypoint-initdb.d/01-test.sql:ro
+  api:
+    environment:
+      APP_URL: http://127.0.0.1:18088
+      SANCTUM_STATEFUL_DOMAINS: localhost:18088,127.0.0.1:18088
+      SESSION_COOKIE: spaceflow_qa_session
+  gateway:
+    ports: !override
+      - "127.0.0.1:18088:80"
+volumes:
+  composer_home:
+    name: spaceflow_composer_home
+    external: true
+  npm_home:
+    name: spaceflow_npm_home
+    external: true

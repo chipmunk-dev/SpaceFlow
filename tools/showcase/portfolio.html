@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SpaceFlow · 3D 공유 오피스 예약</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f7f4;
+        color: #15342b;
+        font:
+          16px/1.65 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'Malgun Gothic',
+          sans-serif;
+        letter-spacing: -0.035em;
+        word-break: keep-all;
+      }
+      main {
+        width: min(1120px, 90%);
+        margin: auto;
+        padding: 34px 0;
+      }
+      nav,
+      header,
+      footer,
+      nav b,
+      nav a,
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      nav,
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      nav b {
+        font-size: 25px;
+        letter-spacing: -0.06em;
+      }
+      nav small {
+        color: #4d655e;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+      }
+      nav a {
+        background: #006750;
+        color: white;
+        text-decoration: none;
+        border-radius: 100px;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 11px 20px;
+      }
+      nav a:hover {
+        background: #004f40;
+      }
+      a {
+        color: #006750;
+        text-underline-offset: 5px;
+        text-decoration-thickness: 1px;
+      }
+      a:focus-visible {
+        outline: 3px solid #10946c;
+        outline-offset: 5px;
+      }
+      header {
+        margin: clamp(40px, 6vw, 80px) 0 46px;
+        gap: 5%;
+      }
+      .intro {
+        flex: 1;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 3.7vw, 51px);
+        line-height: 1.2;
+        letter-spacing: -0.072em;
+        margin: 14px 0 20px;
+      }
+      p {
+        color: #465f56;
+      }
+      em {
+        color: #006750;
+        font-weight: 700;
+        font-style: normal;
+        font-size: 14px;
+      }
+      figure {
+        margin: 0;
+        width: 56%;
+      }
+      video {
+        background: #0c322a;
+        width: 100%;
+        aspect-ratio: 16/9;
+        display: block;
+        border-radius: 20px;
+        box-shadow: 0 18px 44px #18372b1a;
+      }
+      .links {
+        margin-top: 24px;
+        font-size: 14px;
+        font-weight: 700;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      section {
+        background: white;
+        border: 1px solid #deebe2;
+        border-radius: 20px;
+        padding: clamp(20px, 3vw, 36px);
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.055em;
+        margin-bottom: 16px;
+      }
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+      .numbers div {
+        border-left: 2px solid #c0ddcf;
+        padding-left: 18px;
+      }
+      strong {
+        font-size: clamp(25px, 3vw, 35px);
+        letter-spacing: -0.055em;
+        color: #006750;
+        line-height: 1.4;
+      }
+      .numbers p {
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        margin: 38px 0;
+      }
+      h3 {
+        font-size: 18px;
+        letter-spacing: -0.045em;
+        margin-bottom: 7px;
+      }
+      h3 span {
+        font-size: 13px;
+        letter-spacing: 0;
+        color: #007254;
+        margin-right: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .grid p {
+        font-size: 15px;
+      }
+      footer {
+        padding-top: 20px;
+        border-top: 1px solid #d4e3da;
+        align-items: flex-start;
+        gap: 36px;
+      }
+      footer p {
+        font-size: 13px;
+        flex: 1;
+      }
+      .print-cover,
+      .print-url {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        header,
+        footer {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 24px;
+        }
+        figure {
+          width: 100%;
+        }
+        .grid,
+        .numbers {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .numbers div {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          padding-left: 12px;
+        }
+        .numbers strong {
+          font-size: 25px;
+          flex: none;
+        }
+        header {
+          margin: 42px 0 24px;
+        }
+        main {
+          padding: 20px 0;
+        }
+        nav b {
+          font-size: 21px;
+          gap: 7px;
+        }
+        nav a {
+          font-size: 14px;
+          padding: 10px 13px;
+        }
+        nav small {
+          display: none;
+        }
+        footer {
+          gap: 10px;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 13mm;
+        }
+        body {
+          background: white;
+          font-size: 12px;
+        }
+        main {
+          width: 100%;
+          padding: 0;
+        }
+        nav a,
+        video,
+        .links {
+          display: none;
+        }
+        header,
+        footer {
+          display: flex;
+          flex-direction: row;
+        }
+        header {
+          margin: 40px 0 32px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        figure {
+          width: 50%;
+        }
+        .print-cover,
+        .print-url {
+          display: block;
+          width: 100%;
+        }
+        .print-url {
+          margin-top: 22px;
+          letter-spacing: 0;
+        }
+        .grid,
+        .numbers {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+        }
+        .grid p,
+        .numbers p,
+        footer p {
+          font-size: 11px;
+        }
+        .numbers div {
+          display: block;
+        }
+        section {
+          padding: 22px;
+        }
+        h3 {
+          font-size: 15px;
+        }
+        strong {
+          font-size: 23px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="공개 사이트">
+        <b
+          ><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#006650" />
+            <path d="m6 16 14-8 14 8-14 8Z" fill="#fff" />
+            <path d="m6 22 4.2-2.4L20 25.2l9.8-5.6L34 22l-14 8Z" fill="#9fe0bf" /></svg
+          >SpaceFlow <small>v1.0</small></b
+        >
+        <a href="https://spaceflow.cold-swallow.workers.dev/">체험판 열기 ↗</a>
+      </nav>
+      <header>
+        <div class="intro">
+          <em>PHP · Laravel · React · Three.js</em>
+          <h1>공유 오피스<br />3D 좌석 예약</h1>
+          <p>
+            두 사람이 창가 B03을 선택합니다. 한 사람의 예약이 확정되면 다른 사람에게는 같은 시간에 이용할 수
+            있는 가까운 창가 자리를 제안합니다.
+          </p>
+          <div class="links">
+            <a href="https://spaceflow.cold-swallow.workers.dev/?video=1">웹에서 1분 영상 보기</a>
+            <a href="SpaceFlow-v1.0.ko.srt" download>한국어 자막</a>
+          </div>
+        </div>
+        <figure aria-label="SpaceFlow 시연 영상">
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            poster="SpaceFlow-v1.0-cover.jpg"
+            src="SpaceFlow-v1.0.mp4"
+            aria-label="SpaceFlow 1분 시연, 한국어 자막 포함"
+          ></video>
+          <img class="print-cover" src="SpaceFlow-v1.0-cover.jpg" alt="창가 B03을 동시에 선택하는 두 회원" />
+        </figure>
+      </header>
+      <section>
+        <h2>중복 예약 방지 실험</h2>
+        <div class="numbers">
+          <div>
+            <strong>20명 × 20회</strong>
+            <p>같은 시간과 좌석에 동시 요청</p>
+          </div>
+          <div>
+            <strong>1건</strong>
+            <p>매회 확정한 예약</p>
+          </div>
+          <div>
+            <strong>19건</strong>
+            <p>매회 충돌한 요청 (HTTP 409)</p>
+          </div>
+        </div>
+      </section>
+      <div class="grid">
+        <article>
+          <h3><span>0:00</span>배치도와 목록</h3>
+          <p>
+            React와 Three.js로 22개 좌석과 2개 회의실을 표현합니다. WebGL을 쓸 수 없는 기기에서도 목록으로
+            같은 자리를 선택할 수 있습니다.
+          </p>
+        </article>
+        <article>
+          <h3><span>0:20</span>PHP의 예약 판정</h3>
+          <p>
+            Laravel과 MySQL에서 30분 단위로 점유를 기록합니다. 공간과 회원별 중복을 막고, 재시도한 같은 요청은
+            한 번만 처리합니다.
+          </p>
+        </article>
+        <article>
+          <h3><span>0:45</span>기존 예약 보호</h3>
+          <p>
+            운영자가 좌석 배치와 회의실 정원, 요일별 영업시간을 바꿀 때 기존 예약과 점검 일정에 미칠 영향을
+            저장 전에 검토합니다.
+          </p>
+        </article>
+      </div>
+      <footer>
+        <p>
+          영상과 동시 예약 실험은 로컬 PHP·MySQL 서버에서 진행했습니다. 공개 체험판은 Cloudflare 정적 호스팅을
+          사용하며 새로고침하면 가상 데이터가 초기화됩니다.
+        </p>
+        <p>
+          기획·구현·테스트·영상 편집에는 OpenAI Codex, 첫 화면 일러스트에는 OpenAI 이미지 생성, 배경음에는
+          Sound를 사용했습니다. 실행 중 AI 호출은 없습니다.
+        </p>
+      </footer>
+      <a class="print-url" href="https://spaceflow.cold-swallow.workers.dev/"
+        >https://spaceflow.cold-swallow.workers.dev/</a
+      >
+    </main>
+  </body>
+</html>

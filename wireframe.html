@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SpaceFlow · 좌석 예약 화면 시안</title>
+<style>
+:root{--ink:#152820;--quiet:#5d7168;--line:#e0e7e3;--teal:#006954;--mint:#dff4e9;--paper:#fff;--pale:#f5f8f6;--soft:#f0f4f2;--radius:23px;font-family:"Segoe UI Variable","Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);font-size:15px;letter-spacing:-.025em;font-synthesis:none;-webkit-font-smoothing:antialiased;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--pale);word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:570;min-height:44px;border-radius:12px;transition:background .15s,color .15s,box-shadow .15s}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #077d68;outline-offset:3px}
+button:hover{background:#eef4f1}button:active{transform:scale(.99)}
+button:disabled{cursor:default;opacity:.56}
+button svg, .icon{width:19px;height:19px;display:inline-block;flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+nav{background:#ffffffeb;border-bottom:1px solid var(--line)}
+.frame{width:min(1430px,93vw);margin:0 auto}
+.navrow,.tools,.row,.brand,.vgroup,.stack,.fl,.mode,.dates,.legend,.label,.rinfo,.filter,.maphead,.buttonrow,.kicker{display:flex;align-items:center}
+.navrow,.maphead,.row,.tools{justify-content:space-between}
+.navrow{height:73px;gap:10px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-1.05px;gap:9px}.brand svg{width:32px;height:32px}
+.tag{border-radius:8px;font-size:12px;font-weight:540;letter-spacing:-.03em;padding:5px 9px;color:var(--quiet);background:var(--soft);margin-left:6px}
+.navrow .fl{gap:6px}.navrow button{padding:0 13px;font-size:14px}
+#reset{width:44px;padding:0}
+.dotcount{display:inline-grid;place-items:center;border-radius:7px;font-size:12px;font-weight:660;min-width:21px;height:21px;color:#046a50;background:var(--mint)}
+.tools{padding:30px 0 24px;gap:20px;flex-wrap:wrap}
+h1{font-size:clamp(25px,2.2vw,34px);font-weight:710;letter-spacing:-.055em;line-height:1.3}
+h1 .floor{vertical-align:middle;margin-left:10px;font-size:15px;font-weight:650;letter-spacing:-.01em;background:#e5ece8;padding:4px 9px;border-radius:8px}
+.kicker{font-size:14px;color:var(--quiet);gap:6px;margin-top:8px;font-variant-numeric:tabular-nums}
+.kicker strong{color:var(--teal);font-weight:690}
+.dates{gap:2px;background:white;border-radius:16px;min-height:56px;box-shadow:0 2px 3px #18392803;border:1px solid var(--line);padding:5px}
+.dates label{position:relative;display:flex;align-items:center}
+.dates label+label:before{content:"";height:21px;background:var(--line);width:1px;position:absolute;left:-1px}
+.dates label>svg{position:absolute;left:13px;pointer-events:none;color:#385348}
+.dates label>svg:last-child{width:16px;left:auto;right:13px}
+select{appearance:none;background:transparent;min-height:44px;border:0;outline:none;padding:0 37px 0 40px;font-weight:560;border-radius:10px;font-size:14px}
+select:hover{background:var(--pale)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,25vw,375px);align-items:start;gap:21px}
+.board,.side,dialog{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 5px 14px #22392f04}
+.board{min-width:0;overflow:hidden}
+.maphead{gap:8px;padding:15px 19px 13px;flex-wrap:wrap}
+.filter{gap:3px;flex-wrap:wrap}
+.filter button,.mode button{font-size:14px;padding:0 13px;font-weight:550;color:var(--quiet)}
+.filter button[aria-pressed=true]{background:var(--ink);color:white}
+.mode{border-radius:12px;background:var(--soft);padding:3px}
+.mode button{gap:5px;font-size:13px;padding:0 11px;border-radius:10px}
+.mode button[aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #0b403214;color:var(--ink)}
+.mode svg{width:17px;height:17px}
+.maparea{margin:0 14px;position:relative;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#f9fbfa,#eef3f0);overflow:hidden}
+#map{display:block;margin:auto;width:100%;height:auto;aspect-ratio:1160/665}
+#map text{font-family:"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif}
+#map [role=button]{cursor:pointer;outline:0}
+#map .sign{transition:transform .15s ease}
+#map [role=button]:hover .sign,#map [role=button]:focus-visible .sign{transform:translateY(-5px)}
+#map [role=button]:hover .sign rect,#map [role=button]:focus-visible .sign rect{stroke:#138670;stroke-width:4}
+#map .faint{opacity:.21;pointer-events:none}
+.legend{padding:16px 24px 18px;gap:11px 20px;flex-wrap:wrap;color:var(--quiet);font-size:13px}
+.label{gap:6px}
+.swatch{display:inline-flex;width:13px;height:13px;border-radius:4px;justify-content:center;align-items:center;background:#fff;border:1.5px solid #8ea79c;color:#fff;font:700 11px Arial,sans-serif;letter-spacing:0}
+.swatch.chosen{background:var(--teal);border-color:var(--teal)}
+.swatch.taken{background:#d2dad7;border-color:#bbc7c2;color:#4d5c57}
+.swatch.block{background:#fae6bd;border-color:#e0ba7a;color:#965400}
+.swatch.mine{background:#345e9e;border-color:#345e9e}
+.legend .hint{margin-left:auto;font-size:12px}
+.seats{margin:0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:520px;overflow:auto;scrollbar-width:thin;padding:5px 5px 10px}
+.tile{display:flex;align-items:flex-start;flex-direction:column;gap:4px;border:1px solid var(--line);padding:13px;text-align:left;min-width:0;position:relative}
+.tile .row{width:100%;gap:4px}.tile strong{font-size:19px;font-weight:690;letter-spacing:-.015em}
+.tile small{font-size:12px;color:var(--quiet)}
+.tile[aria-pressed=true]{background:#ecf8f3;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.tile .status{font-size:11px;padding:4px 6px}
+#desktopDetail{display:contents}
+.side{padding:21px 23px 22px;display:flex;flex-direction:column;gap:15px;min-width:0}
+.art{overflow:hidden;border-radius:14px;background:#eff5f2}
+.art svg{display:block;width:100%;height:auto}
+.side h2{font-size:35px;line-height:1.1;letter-spacing:-.04em;font-weight:710}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 10px;font-size:13px;border-radius:9px;font-weight:620;color:#066246;background:var(--mint)}
+.status.taken{color:#42534d;background:#edf0ef}.status.block{color:#925408;background:#fff0d0}.status.mine{color:#264782;background:#e3edff}
+.zonetext{margin-top:6px;font-size:15px;color:var(--quiet)}
+.rinfo{font-size:14px;flex-wrap:wrap;gap:8px 14px;margin-top:-2px}
+.rinfo .icon{width:17px;height:17px;color:#397464}
+.summary{border-top:1px solid var(--line);padding:15px 0 0}
+.summary .label{font-size:13px;color:var(--quiet)}
+.summary strong{display:block;font-size:18px;margin-top:5px;font-weight:630;letter-spacing:-.025em}
+.summary strong small{font-size:14px;color:var(--quiet);font-weight:520;margin-left:6px}
+.primary,.secondary,.danger{padding:11px 14px;font-size:15px;font-weight:640;border-radius:13px;min-height:49px;line-height:1.45}
+.primary{background:var(--teal);color:#fff}.primary:hover{background:#005744}.primary svg{margin-left:3px}
+.secondary{background:var(--soft);color:var(--ink)}.secondary:hover{background:#e4eee9}
+.danger{background:#a23633;color:white}.danger:hover{background:#842824}
+.full{width:100%}
+.linkbtn{font-size:13px;color:var(--quiet);font-weight:550;min-height:44px;padding:0 10px}
+.linkbtn svg{width:16px;height:16px}
+.actions{display:grid;gap:2px}
+.side .small{font-size:13px;line-height:1.6;color:var(--quiet)}
+.alt{display:flex;align-items:stretch;gap:7px;margin-top:10px}
+.alt button{display:flex;flex:1;flex-direction:column;gap:3px;padding:8px 3px;border:1px solid var(--line);font-weight:650;color:var(--teal);background:#f0f8f4;border-radius:10px}
+.alt button:hover{background:var(--mint)}.alt button small{font-size:12px;font-weight:510;color:var(--quiet)}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;background:#fdf0cd;color:#624a13;font-size:14px;padding:4px 14px;border-radius:12px}.notice button{padding:0 10px}
+.party{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.party select{appearance:auto;background:#f4f6f5;padding:0 14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:15px;color:var(--quiet);font-size:13px;padding:19px 0 27px;line-height:1.55}
+.foot .icon{width:16px;height:16px;flex-shrink:0}
+.foot p{display:flex;gap:6px;align-items:center}
+.foot p:last-child{font-size:12px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+dialog{width:min(440px,93vw);max-height:90dvh;overflow:auto;color:inherit;box-shadow:0 18px 65px #16392920;margin:auto;padding:23px}
+dialog::backdrop{background:#10251f55;backdrop-filter:blur(3px)}
+dialog .row h2{font-size:22px;font-weight:680;letter-spacing:-.05em}
+dialog .x{width:44px;margin-right:-8px}
+dialog .desc{font-size:15px;color:var(--quiet);line-height:1.75;margin:16px 0 24px}
+dialog .row+.bookingrow{margin-top:14px}
+.bookingrow{padding:17px 0 0;border-top:1px solid var(--line);margin-bottom:10px}
+.bookingrow strong{font-size:17px}.bookingrow p{margin:6px 0 8px;color:var(--quiet);font-size:14px}
+.buttonrow{gap:8px;justify-content:flex-end;flex-wrap:wrap}.buttonrow button{flex-grow:1}
+.bookingrow button{font-size:14px;flex-grow:0;padding:8px 12px;min-height:44px}
+#drawer{padding:0}#drawer .row.top{margin:12px 22px 0;font-size:17px}#drawer .side{border:0;box-shadow:none;padding-top:12px}
+#drawer .art svg{max-height:120px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:20;max-width:90vw;padding:13px 20px;color:white;background:var(--ink);border-radius:12px;box-shadow:0 6px 26px #19453719;font-size:14px;line-height:1.5;text-align:center;pointer-events:none}
+#toast:empty{display:none}
+#mobileDetail{display:none}
+@media(min-width:1550px){.tools{padding:39px 0 29px}.side{gap:19px;padding:24px 26px}.legend{padding:19px 25px 22px}}
+@media(max-width:1240px){.frame{width:95vw}.stage{gap:15px;grid-template-columns:minmax(0,1fr) 312px}.side{padding:18px;gap:13px}.maphead{padding:12px}.filter button{padding:0 9px}.mode button{padding:0 9px}.seats{grid-template-columns:repeat(3,1fr)}.legend .hint{display:none}.legend{gap:10px 14px;padding:16px}.art svg{max-height:132px}.navrow{height:66px}.maparea{margin:0 11px}.filter{gap:1px}}
+@media(max-width:1010px){.stage{grid-template-columns:minmax(0,1fr) 292px}.board .maphead{align-items:flex-start}.filter{width:100%;justify-content:space-between}.mode{width:100%}.mode button{flex:1}.maphead{gap:6px}.side{gap:11px}.tools{padding:23px 0 16px}.seats{margin:0 10px;grid-template-columns:repeat(3,1fr)}.tile{padding:10px}.legend{font-size:12px;gap:8px 12px}.tile .status{font-size:10px}.tile strong{font-size:17px}}
+@media(max-width:880px){.frame{width:93vw}.stage{display:block}.board{border-radius:19px}.navrow{height:63px}.tools{gap:13px}.tools select{font-size:14px}.dates{width:100%;justify-content:space-between;min-height:52px;padding:4px}.dates label{flex-grow:1;justify-content:center}.dates select{width:100%;text-align:center}.maphead{flex-wrap:nowrap}.filter{width:auto;flex:1;justify-content:flex-start}.mode{width:auto}.mode button{flex:auto}.seats{grid-template-columns:repeat(3,1fr);max-height:none}.tile{padding:12px}.tile strong{font-size:20px}.tile .status{font-size:12px}.legend{gap:9px 15px;justify-content:center}.foot{flex-wrap:wrap;gap:6px}.foot p:last-child{display:none}#desktopDetail{display:none}#mobileDetail{display:flex;margin:14px 0 0;padding:11px 17px;width:100%;min-height:58px;justify-content:space-between;text-align:left}.kicker{margin-top:5px}.navrow button{padding:0 7px}.brand{font-size:21px;gap:7px}.brand svg{width:28px}.tag{margin-left:3px}.side{gap:15px}}
+@media(max-width:570px){.frame{width:93vw}.tag{display:none}.navrow{height:59px}.navrow .fl{gap:2px}.navrow button{font-size:13px}.navrow button svg{width:17px}.navrow #my .icon{display:none}.brand{font-size:20px}.tools{padding:18px 0 13px}.maphead{flex-wrap:wrap;padding:10px;gap:7px}.mode,.filter{width:100%;justify-content:space-between}.filter button{font-size:13px;padding:0 9px}.mode button{font-size:13px}.seats{grid-template-columns:repeat(2,1fr);gap:7px;max-height:52dvh;overflow-y:auto;margin:0 6px}.tile{padding:10px;gap:3px}.tile .status{font-size:11px}.tile strong{font-size:18px}.tile small{font-size:11px}.dates label>svg{display:none}.dates label>svg:last-child{display:block;right:4px;width:14px}.dates select{font-size:13px;text-align:center;padding:0 18px 0 3px;min-width:0}.dates label{min-width:0}.kicker,.foot{font-size:12px}.maparea{overflow-x:auto;margin:0 8px}#map{min-width:710px}.legend{gap:7px 10px;font-size:11px;padding:13px 7px}.label{gap:4px}.swatch{width:12px;height:12px}.foot{padding-top:14px;line-height:1.6}.foot p{align-items:flex-start}.foot .icon{margin-top:2px}.notice{font-size:13px;padding:5px 10px}.notice button{white-space:nowrap}.side .summary strong{font-size:17px}#drawer{width:100vw;max-width:100vw;border-radius:22px 22px 0 0;margin:auto 0 0;max-height:90dvh}#drawer .side{padding:10px 21px max(19px,env(safe-area-inset-bottom))}#drawer .row.top{margin-top:7px}.side h2{font-size:30px}.side .art svg{max-height:100px}#toast{width:90vw}.foot p:last-child{display:none}}
+@media(max-width:374px){.filter button{font-size:12px;padding:0 6px}.navrow #reset{width:34px}.navrow .fl{gap:0}.brand{font-size:18px}.tile .status{font-size:10px}.tile strong{font-size:16px}.tile{padding:9px 8px}.dates select{font-size:12px}.legend{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="화면 시안">
+ <div class="frame navrow">
+  <div class="brand"><svg id="logo" viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="11" fill="#006954"/><path d="M6 15 18 8l12 7-12 7Z" fill="#f3fff6"/><path d="m6 20 3.5-2L18 23l8.5-5 3.5 2-12 7Z" fill="#95d9bd"/></svg>SpaceFlow<span class="tag">화면 시안</span></div>
+  <div class="fl"><button id="my" data-act="mine"><i data-ico="ticket"></i>내 예약 <span class="dotcount" id="count">0</span></button><button id="reset" data-act="reset" title="시안 초기화" aria-label="시안 초기화"><i data-ico="reset"></i></button></div>
+ </div>
+</nav>
+<main class="frame">
+ <div class="tools">
+  <div><h1>성수 라운지<span class="floor">1F</span></h1><p class="kicker" id="countText" aria-live="polite"></p></div>
+  <div class="dates" aria-label="예시 일정 선택">
+   <label><i data-ico="cal"></i><select id="day" aria-label="예시 날짜"></select><i data-ico="chev"></i></label>
+   <label><i data-ico="time"></i><select id="start" aria-label="시작 시간"></select><i data-ico="chev"></i></label>
+   <label><i data-ico="duration"></i><select id="length" aria-label="이용 시간"></select><i data-ico="chev"></i></label>
+  </div>
+ </div>
+ <div class="notice" id="editNotice" hidden><span id="editLabel"></span><button data-act="stopEdit">변경 닫기</button></div>
+ <div class="stage">
+  <section class="board" aria-label="좌석 둘러보기">
+   <div class="maphead">
+    <div class="filter" id="filters" role="group" aria-label="구역 필터"></div>
+    <div class="mode" role="group" aria-label="보기 선택">
+     <button data-act="view" data-value="map"><i data-ico="grid"></i>배치도</button>
+     <button data-act="view" data-value="list"><i data-ico="list"></i>목록</button>
+    </div>
+   </div>
+   <div id="drawing" class="maparea"><svg id="map" viewBox="-20 -22 1160 665" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="성수 라운지 입체 배치도"></svg></div>
+   <div class="seats" id="list" hidden></div>
+   <div class="legend">
+    <span class="label"><i class="swatch"></i>가능</span>
+    <span class="label"><i class="swatch chosen">✓</i>선택</span>
+    <span class="label"><i class="swatch taken">×</i>예약됨</span>
+    <span class="label"><i class="swatch block">!</i>점검</span>
+    <span class="label"><i class="swatch mine">✓</i>내 예약</span>
+    <span class="hint">좌석 번호를 선택하세요</span>
+   </div>
+  </section>
+  <div id="desktopDetail"><aside id="detail" class="side" aria-label="선택한 좌석"></aside></div>
+  <button id="mobileDetail" data-act="detail" class="primary" aria-haspopup="dialog"></button>
+ </div>
+ <footer class="foot"><p><i data-ico="info"></i>기획용 시안입니다. 예시 일정으로만 동작하며 새로고침하면 초기화됩니다.</p><p>2027년 1월 예시 · 한국 시간</p></footer>
+</main>
+<dialog id="drawer" aria-label="좌석 상세"><div class="row top"><strong>선택한 공간</strong><button data-act="closeDrawer" class="x" aria-label="상세 닫기"><i data-ico="x"></i></button></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="live" role="status" class="sr" aria-live="polite"></div>
+<noscript>화면 시안은 브라우저의 JavaScript가 켜져 있을 때 작동합니다.</noscript>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const icons={
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4"/>',
+ time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ duration:'<path d="M12 3a9 9 0 1 0 9 9M12 3v9h9M16 4l.4.2m3 3 .3.4"/>',
+ ticket:'<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 8v2m0 4v2"/>',
+ reset:'<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.5m-.5 6h.5m-.5 6h.5"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 10-13h-8Z"/>',
+ window:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M12 3v18"/>',
+ monitor:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',
+ quiet:'<path d="m11 4-6 5H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6"/>',
+ people:'<circle cx="10" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M16 4.5a4 4 0 0 1 0 7M19 15q3 1 3 5"/>',
+ swap:'<path d="M3 8h18l-4-4M21 16H3l4 4"/>',
+};
+const ico=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>';
+document.querySelectorAll('[data-ico]').forEach(x=>x.outerHTML=ico(x.dataset.ico));
+const labels={all:"전체",A:"조용한 구역",B:"창가",C:"집중 업무",M:"회의실"};
+const opt={A:["quiet","통화 자제"],B:["window","창가"],C:["monitor","모니터"],M:["monitor","화면 공유"]};
+const statuses={free:"예약 가능",taken:"예약됨",block:"점검 중",mine:"내 예약"};
+const dayText=["1월 12일 (화)","1월 13일 (수)","1월 14일 (목)"];
+const seats=[];
+for (const [zone,num] of Object.entries({A:8,B:8,C:6,M:2})){
+ for(let i=0;i<num;i++){
+  let [x,z]=zone==="A"?[1.36+1.81*(i%4),5.98+3.83*Math.floor(i/4)]:zone==="B"?[1.125+2.25*i,1.7]:zone==="C"?[8.69+1.8*(i%3),5.98+3.83*Math.floor(i/3)]:[15.53,5.7+3.94*i];
+  seats.push({zone,code:zone+String(i+1).padStart(2,'0'),capacity:zone==="M"?(i===0?4:6):1,x,z});
+ }
+}
+const ref=code=>seats.find(x=>x.code===code);
+const t24=slot=>String(Math.floor(slot/2)).padStart(2,'0')+':'+(slot%2?'30':'00');
+const duration=n=>((n>=2?Math.floor(n/2)+'시간':'')+(n%2?' 30분':'')).trim();
+const range=s=>t24(s.start)+' ~ '+t24(s.start+s.len);
+const dayrange=s=>dayText[s.day]+' · '+range(s);
+const mobile=matchMedia('(max-width:880px)');
+const initial=()=>({day:0,start:20,len:2,selected:'B03',zone:'all',mode:mobile.matches?'list':'map',people:1,edit:0,
+ slots:[[0,'A02',19,4],[0,'A07',18,8,'block'],[0,'B02',20,2],[0,'B06',21,3],[0,'C04',20,1],[0,'M01',20,2],[0,'M02',23,3,'block'],[0,'A05',26,6],[0,'C02',26,2],[0,'B01',32,4],[1,'B05',19,8],[1,'A01',20,6,'block'],[1,'M02',26,8],[2,'A08',20,2],[2,'C05',28,4,'block']].map(([day,code,start,len,kind="taken"])=>({day,code,start,len,kind})),bookings:[],nextId:1});
+let s=initial();
+const intersects=(a,b=s)=>a.day===b.day && a.start<b.start+b.len && b.start<a.start+a.len;
+const existing=()=>s.bookings.find(b=>b.id!==s.edit&&intersects(b));
+const stateOf=code=>s.slots.find(b=>b.code===code&&intersects(b))?.kind || (s.bookings.some(b=>b.id!==s.edit&&b.code===code&&intersects(b))?'mine':'free');
+const visible=t=>s.zone==='all'||t.zone===s.zone;
+const avail=t=>visible(t)&&stateOf(t.code)==="free";
+const canRace=()=>!s.bookings.some(b=>b.code===s.selected&&intersects(b));
+const choices=(n,fn,v)=>Array.from({length:n},(_,i)=>'<option value="'+i+'"'+(v===i?' selected':'')+'>'+fn(i)+'</option>').join('');
+
+
+// 기획용 정사영 도면. 배치 데이터의 원점은 북서쪽 모서리이고 좌표 단위는 m이다.
+const P=(x,z,h=0)=>[+(560+(x-9)*52-(z-6)*14).toFixed(2),+(330+(x-9)*4.6+(z-6)*37-h*43).toFixed(2)];
+const poly=(p,fill,stroke="none",w=1)=>'<polygon points="'+p.map(a=>a.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+const face=(x,z,dx,dz,h,fill,edge='none',w=1)=>poly([P(x,z,h),P(x+dx,z,h),P(x+dx,z+dz,h),P(x,z+dz,h)],fill,edge,w);
+function box(x,z,dx,dz,b,h,top,front='#c5cdc8',left='#a9b7b0'){
+ return poly([P(x,z,b),P(x,z+dz,b),P(x,z+dz,h),P(x,z,h)],left)
+ +poly([P(x,z+dz,b),P(x+dx,z+dz,b),P(x+dx,z+dz,h),P(x,z+dz,h)],front)+face(x,z,dx,dz,h,top);
+}
+const line=(a,b,c,w=1)=>'<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+const ell=(xy,rx,ry,color)=>'<ellipse cx="'+xy[0]+'" cy="'+xy[1]+'" rx="'+rx+'" ry="'+ry+'" fill="'+color+'"/>';
+const group=(xy,inside,extra="")=>'<g transform="translate('+xy.join(' ')+')" '+extra+'>'+inside+'</g>';
+const plant=(x,z,size=1)=>group(P(x,z),'<g transform="scale('+size+')"><ellipse cy="1" rx="17" ry="8" fill="#163a2824"/><path d="M-13-22 13-22 10-2 Q0 5 -10-2Z" fill="#eeeee2"/><path d="m-13-22 9 3 1 20-7-3Z" fill="#d5d6c8"/><ellipse cy="-22" rx="13" ry="5" fill="#8a8970"/>'+[-64,57,-21,25,-49,0,48].map((a,i)=>'<ellipse cy="'+(-32-i%3*4)+'" rx="'+(7+i%2)+'" ry="'+(15+i%3)+'" transform="rotate('+a+' 0 -18)" fill="'+['#83ad88','#5e9a7b','#588b68','#497e64','#91b890','#77a67d','#4e876c'][i]+'"/>').join('')+'</g>');
+function chair(x,z,theme,flip=false,scale=1){
+ const palette={free:['#53665f','#788d84','#9fb1a6'],chosen:['#00503f','#028566','#48aa8b'],mine:['#2f4e7c','#5079b5','#819cca'],taken:['#919f9a','#a8b3ae','#c0ccc6'],block:['#ab8141','#d6ab61','#edc18a']}[theme];
+ const [d,m,l]=palette;
+ return group(P(x,z),'<g transform="scale('+scale+')"><ellipse rx="20" ry="8" fill="#29443716"/><path d="M0-16V-3M-14 0 0-4 13 1M-9-8 0-4 8-8" stroke="#55635d" stroke-width="2.6" fill="none" stroke-linecap="round"/><g transform="rotate(5)">'+(flip?'<rect x="-14" y="-36" width="30" height="24" rx="7" fill="'+m+'"/>':'')+'<rect x="-15" y="-22" width="30" height="15" rx="5.5" fill="'+d+'"/><rect x="-15" y="-25" width="30" height="14" rx="5.5" fill="'+l+'"/>'+(flip?'':'<rect x="-16" y="-37" width="32" height="23" rx="7" fill="'+l+'"/><rect x="-16" y="-35" width="32" height="22" rx="7" fill="'+m+'"/><path d="M-11-20 Q0-17 11-20" fill="none" stroke="'+d+'" stroke-width="1.7"/>')+'</g></g>');
+}
+function worktop(t,c){
+ const {x,z,zone}=t;let a=face(x-.78,z-.27,1.52,1,0,'#46665613');
+ for(const dx of [-.639,.56]) a+=box(x+dx,z-.24,.08,.52,0,.68,'#b6c2bb','#96a49d','#bec9c2');
+ const wood=c==='chosen'?['#9fdfc7','#55a88b','#459b7e']:c==='mine'?['#b9cfed','#7b98bc','#5d799c']:c==='taken'?['#e0e4df','#bac6bf','#b1c1b9']:c==='block'?['#f8e1b6','#d9b879','#c8a56a']:['#fffbf0','#d9c5a3','#c8b28e'];
+ a+=box(x-.70,z-.35,1.40,.70,.63,.75,...wood);
+ if(zone==='C'){
+  a+=box(x-.375,z-.275,.75,.07,.835,1.22,'#566960','#38524b','#3c5248');
+  a+=face(x-.27,z+.035,.54,.15,.78,'#bcc9c2')+line(P(x,z-.22,.75),P(x,z-.22,.91),'#5c7268',3);
+ }else{
+  a+=face(x-.34,z-.07,.56,.28,.76,'#d7dfda')+box(x-.34,z-.13,.56,.06,.77,1.07,'#c1cec8','#688078','#526a61');
+  a+=face(x+.365,z-.125,.166,.23,.76,c==='block'?'#ce8b33':'#a6bfb1');
+ }
+ return a+chair(x,z+.73,c);
+}
+function room(t,c){
+ const {x,z,capacity}=t;
+ let a=face(x-2.01,z-1.69,4.04,3.42,.04,c==='chosen'?'#bce6d3':'#dce6e1','#b3c2bc',1.4);
+ a+=box(x-2.02,z-1.75,4.18,.11,0,.95,'#fff','#c1ccc7');
+ a+=box(x-2.03,z-1.7,.10,3.49,0,.70,'#fff','#bccac4','#b5c5bc');
+ const spread=capacity===4?[-.52,.52]:[-.89,0,.89];
+ for (const dx of spread) a+=chair(x+dx,z-.88,c,true,.78);
+ const w=capacity===4?2.08:2.94;
+ a+=face(x-w*.5-.035,z-.54,w+.13,1.5,.08,'#46665617');
+ a+=box(x-w*.5,z-.6,w,1.28,.52,.66,c==='taken'?'#ebefeb':'#fffbf0','#d6c39f','#ccb697');
+ a+=face(x-.2,z-.14,.4,.28,.68,'#afc4bb');
+ for (const dx of spread) a+=chair(x+dx,z+1.02,c,false,.79);
+ return a;
+}
+function sign(t,c,active){
+ const meeting=t.zone==='M';
+ const [bg,fg,edge,letter]={
+  free:['#ffffff','#233c32','#b7cdc1',''],chosen:['#006954','#ffffff','#006954','✓'],taken:['#d7e0dc','#43544f','#b6c6bf','×'],block:['#fff0d0','#8a4e07','#e2b770','!'],mine:['#345e9e','#fff','#345e9e','✓']
+ }[c];
+ let w=(meeting?110:60)+(letter?15:0);
+ const label=t.code+(meeting?' · '+t.capacity+'인':'');
+ return group(P(t.x,t.z,meeting?1.77:1.72),'<g class="sign"><rect x="'+(-w/2)+'" y="-15" width="'+w+'" height="34" rx="10" fill="#1b382613"/><rect x="'+(-w/2)+'" y="-18" width="'+w+'" height="34" rx="10" fill="'+bg+'" stroke="'+(active?'#006954':edge)+'" stroke-width="'+(active?3:1.2)+'"/><text y="6" x="'+(letter?-7:0)+'" text-anchor="middle" font-size="'+(meeting?19:21)+'" font-weight="680" fill="'+fg+'">'+label+'</text>'+(letter?'<text x="'+(w/2-13)+'" y="6" fill="'+fg+'" text-anchor="middle" font-size="18" font-weight="700">'+letter+'</text>':'')+(active?'<path d="M-7 15H7L0 23Z" fill="'+(c==='chosen'?bg:'#006954')+'"/>':'')+'</g>');
+}
+function floorSVG(){
+ let floor='<defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7eef2"/><stop offset="1" stop-color="#f1fbfe"/></linearGradient><linearGradient id="deck" x1=".1" y1=".12" x2=".6" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#f4f2e9"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="12"/></filter></defs>';
+ floor+='<g filter="url(#soft)">'+face(.1,.1,18,12,-.57,'#18382726')+'</g>';
+ floor+=box(0,0,18,12,-.36,0,'url(#deck)','#cbd4cc','#b8c5bc');
+ for(let i=1;i<18;i++)floor+=line(P(i,0),P(i,12),'#e9e9de',.8);
+ for(let i=1;i<12;i++)floor+=line(P(0,i),P(18,i),'#e9e9de',.8);
+ floor+=face(.25,3.96,7.51,7.4,.02,'#e7eee9','#d0ddd6')+face(7.82,3.96,5.43,7.4,.02,'#e5ebef','#d6dfe3');
+ floor+=box(.00,0,18,.18,.0,1.40,'#ffffff','url(#glass)','#abc6c5');
+ for(let i=0;i<=8;i++)floor+=box(i*2.23,.03,.13,.24,0,1.49,'#f5fcfb','#c0d3d1');
+ floor+=box(0,.18,18,.16,.14,.24,'#fbfffd','#b9c9c3');
+ floor+=box(.00,.00,.12,12,0,.53,'#ffffff','#becac2','#ccd8d0');
+ floor+=box(17.87,.18,.13,11.81,0,.55,'#ffffff','#bfcac4','#ced9d0');
+ floor+=box(7.68,3.87,.15,7.62,0,.46,'#fff','#bacbc1','#cfddd6')+box(13.26,3.87,.13,7.6,0,.64,'#fff','#bacbc1','#cbd9d2');
+ floor+=box(.1,11.87,4,.13,0,.28,'#fff','#dce4dd')+box(6.7,11.87,11.2,.13,0,.28,'#fff','#dce4dd');
+ floor+=plant(.49,3.55,.93)+plant(7.78,3.58,1.13)+plant(13.36,3.6,.96)+plant(17.3,3.53,1.06)+plant(.52,11.37,.96)+plant(7.8,11.36,.96)+plant(13.27,11.46,1.14);
+ floor+=group(P(5.42,11.53),'<g transform="rotate(5)"><path d="M-31 7V-8m-6 6 6-6 6 6" fill="none" stroke="#557065" stroke-width="2.4"/><text x="-15" y="5" font-size="17" font-weight="620" fill="#567265">입구</text></g>');
+ return floor;
+}
+const baseMap=floorSVG();
+function drawMap(){
+ const ordered=[...seats].sort((a,b)=>a.z-b.z||b.x-a.x);
+ const shapes=ordered.map(t=>{
+   const kind=stateOf(t.code),chosen=s.selected===t.code,c=chosen&&kind==='free'?'chosen':kind;
+   const visibleSeat=visible(t);
+   const attrs=visibleSeat?'role="button" tabindex="0" data-act="pick" data-value="'+t.code+'" aria-pressed="'+chosen+'" aria-label="'+t.code+' '+labels[t.zone]+' '+statuses[kind]+'"':'class="faint" aria-hidden="true"';
+   return '<g '+attrs+'><title>'+t.code+' · '+labels[t.zone]+' · '+statuses[kind]+'</title>'+
+   face(t.x-.83,t.z-1.74,1.67,3.18,0,'transparent')+(t.zone==='M'?room(t,c):worktop(t,c))+sign(t,c,chosen)+'</g>';
+ });
+ $('map').innerHTML=baseMap+shapes.join('');
+}
+
+function illustration(t){
+ const room=t.zone==='M';
+ const wood='#ddc4a2';
+ const view=t.zone==='B';
+ const quiet=t.zone==='A';
+ let a='<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 166" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e3ebe5"/><stop offset="1" stop-color="#f7f5eb"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#aecfdc"/><stop offset="1" stop-color="#f6fbff"/></linearGradient><linearGradient id="oak" x2=".3" y2="1"><stop stop-color="#f6e7d1"/><stop offset="1" stop-color="'+wood+'"/></linearGradient><linearGradient id="mat" x2=".8" y2=".3"><stop stop-color="#41675c"/><stop offset="1" stop-color="#204237"/></linearGradient></defs>';
+ a+='<rect width="340" height="166" fill="url(#wall)"/><path d="M0 125h340v41H0z" fill="#d5dcd3"/>';
+ if(view){
+  a+='<rect x="0" y="0" width="340" height="98" fill="url(#sky)"/><circle cx="268" cy="26" r="14" fill="#fff9e4"/><path d="M0 81 Q45 57 84 64T190 59T340 57V100H0Z" fill="#a9caba"/>';
+  for(let i=0;i<14;i++){
+   const x=i*26,h=19+Math.round(Math.cos(i*1.75)*13);
+   a+='<rect x="'+x+'" y="'+(95-h)+'" height="'+h+'" width="22" fill="'+['#d3dedc','#f4f3ed','#c4d6d7'][i%3]+'"/>';
+  }
+  a+='<path d="M53 0v96M168 0v96M284 0v96" stroke="#fafcf6" stroke-width="7"/><path d="M0 95H340" stroke="#f8fbf6" stroke-width="8"/><path d="m90 0-72 98H0V70L53 0ZM207 0l-73 96h24l71-96Z" fill="#fff" opacity=".25"/>';
+ }else if(!room){
+  a+='<path d="M0 0h51v123H0z" fill="#d0dfd7"/><path d="M224 0h116v121H224z" fill="#dde6dc"/><rect x="94" y="11" width="76" height="58" rx="1" fill="#c7b297"/><rect x="98" y="15" width="68" height="50" fill="#fffaf0"/><circle cx="137" cy="35" r="13" fill="#efc68c"/><path d="m102 61 18-17 12 9 13-14 18 22z" fill="#88b3a0"/>';
+ }
+ if(room){
+  a+='<path d="M0 0h50v125H0zM290 0h50v125h-50Z" fill="url(#sky)"/><rect x="109" y="15" width="122" height="64" rx="4" fill="#223d36"/><rect x="113" y="19" width="114" height="56" rx="2" fill="#84af9f"/><path d="M113 67Q150 34 185 61T227 58V75H113Z" fill="#547968"/><circle cx="192" cy="33" r="9" fill="#fbf0c7"/>';
+  for(let side of [0,1])for(let i=0;i<t.capacity/2;i++){
+   const x=side?220+i*29:88-i*29;
+   a+='<g transform="translate('+x+' '+(82+i*18)+')"><rect width="35" height="61" rx="9" fill="url(#mat)"/><rect y="38" width="35" height="6" rx="3" fill="#60877b"/></g>';
+  }
+  a+='<path d="M110 114h120v52H110Z" fill="#c5a988"/><path d="M116 95H224L272 156V163H68V156Z" fill="#bda17d"/><path d="M116 95H224L272 156H68Z" fill="url(#oak)"/><ellipse cx="170" cy="116" rx="12" ry="5" fill="#6c877c"/>';
+ }else{
+  a+='<path d="M63 123h7v43h-7zm207 0h7v43h-7z" fill="#73867b"/><path d="M73 91H267L298 121v7H42v-7Z" fill="#c8a77f"/><path d="M73 91H267L298 121H42Z" fill="url(#oak)"/><path d="M84 100h26l-6 11H75Z" fill="#65897d"/><path d="M78 109h26" stroke="#fdfbf4" stroke-width="2"/>';
+  if(t.zone==='C'){
+   a+='<rect x="170" y="81" width="8" height="21" fill="#64766d"/><rect x="152" y="98" width="44" height="4" rx="2" fill="#617268"/><rect x="109" y="25" width="130" height="67" rx="4" fill="#233e36"/><rect x="113" y="29" width="122" height="59" rx="1" fill="#8ab3b0"/><path d="m113 82 24-23 19 14 25-27 28 26 19-18 7 9v25H113Z" fill="#466e66"/>';
+  }else{
+   a+='<rect x="137" y="55" width="70" height="46" rx="4" fill="#374942"/><rect x="140" y="58" width="64" height="40" rx="2" fill="#8bbeb4"/><path d="M140 91 Q160 67 180 82T204 73V98H140Z" fill="#54887c"/><circle cx="187" cy="70" r="6" fill="#f6e7bb"/>';
+  }
+  a+='<path d="M137 101h70l7 9h-85Z" fill="#e0e3de"/><path d="M129 110h85v2h-85Z" fill="#899d94"/><path d="M232 83h15l-1 16q-6 3-13 0Z" fill="#fdf9ef"/><path d="M247 87q11 4 0 10" stroke="#fdf9ef" stroke-width="3" fill="none"/><ellipse cx="239.5" cy="83" rx="7.5" ry="2" fill="#74583d"/>';
+  a+='<rect x="130" y="115" width="85" height="66" rx="19" fill="#7e9b8d"/><rect x="130" y="119" width="85" height="65" rx="18" fill="url(#mat)"/><path d="M141 151q32 10 63 0" stroke="#739288" stroke-width="2" fill="none"/>';
+  if(quiet)a+='<path d="M0 88h52l-9 44H0Zm340 0h-52l8 44h44Z" fill="#b1c8bc"/>';
+ }
+ a+='<g transform="translate(305 148)"><ellipse cy="0" rx="26" ry="6" fill="#2f574825"/><path d="M-18-40H18L13-2Q0 4-13-2Z" fill="#fffdf5"/><path d="M-18-40h11l4 41-10-3Z" fill="#e6e7db"/><ellipse cy="-40" rx="18" ry="5" fill="#93846c"/>';
+ for(let [i,angle] of [-51,49,24,-15,-39,12,58,0].entries())a+='<ellipse cy="'+(-66-i%3*6)+'" rx="'+(8+i%3)+'" ry="'+(27+i%3)+'" transform="rotate('+angle+' 0 -35)" fill="'+['#4b866d','#8db593','#639875','#488360','#77a481','#5b936d','#6ca77e','#97bd93'][i]+'"/>';
+ return a+'</g></svg>';
+}
+
+
+function recommendations(t){
+ const distance=o=>Math.hypot(t.x-o.x,t.z-o.z);
+ const score=o=>(o.zone===t.zone?4:0)+(opt[o.zone][1]===opt[t.zone][1]?2:0)+(distance(o)<=3?1:0);
+ return seats.filter(o=>avail(o)&&(o.zone==='M')===(t.zone==='M')&&o.capacity>=s.people)
+ .sort((a,b)=>score(b)-score(a)||distance(a)-distance(b)||a.code.localeCompare(b.code)).slice(0,3);
+}
+function showDetail(){
+ const t=ref(s.selected),kind=stateOf(t.code),prior=existing();
+ let status=kind==="free"&&prior?'<span class="status taken">시간 중복</span>':'<span class="status '+kind+'">'+statuses[kind]+'</span>';
+ let content='<div class="art">'+illustration(t)+'</div><div><div class="row"><h2 id="picked">'+t.code+'</h2>'+status+'</div><p class="zonetext">'+labels[t.zone]+' · '+(t.zone==='M'?'최대 '+t.capacity+'인':'1인 좌석')+'</p></div>';
+ content+='<div class="rinfo"><span class="label">'+ico("bolt")+'콘센트</span><span class="label">'+ico(opt[t.zone][0])+opt[t.zone][1]+'</span></div>';
+ content+='<div class="summary"><span class="label">'+ico('cal')+dayText[s.day]+'</span><strong>'+range(s)+' <small>'+duration(s.len)+'</small></strong></div>';
+ if(t.zone==='M'&&kind==='free'&&!prior)content+='<label class="party">'+ico('people')+' 이용 인원<select id="party" aria-label="이용 인원">'+choices(t.capacity,i=>(i+1)+'명',s.people-1)+'</select></label>';
+ if(prior){
+   content+='<p class="small">'+prior.code+'의 내 예약과 시간이 겹칩니다. 다른 시간을 선택하거나 기존 예약을 변경하세요.</p><button class="secondary full" data-act="mine">내 예약 보기</button>';
+ }else if(kind==='free'){
+   content+='<div class="actions"><button id="confirm" class="primary full" data-act="book">'+(s.edit?'예약 변경 확정':'예약 확정')+ico("arrow")+'</button><button '+(canRace()?'':'hidden')+' class="linkbtn full" data-act="race" title="다른 회원이 이 자리를 먼저 예약한 상황을 재현합니다">'+ico('swap')+'충돌 재현</button></div>';
+ }else{
+   const alts=recommendations(t);
+   let msg=kind==='block'?'점검 중인 자리입니다.':'다른 회원이 먼저 예약했습니다.';
+   content+='<div><p class="small">'+msg+(alts.length?' 같은 시간에 가능한 곳을 골라보세요.':' 다른 시간이나 구역을 선택하세요.')+'</p>';
+   if(alts.length)content+='<div class="alt">'+alts.map(o=>'<button data-act="pick" data-value="'+o.code+'" aria-label="대안 '+o.code+' 선택"><span>'+o.code+'</span><small>'+labels[o.zone]+'</small></button>').join('')+'</div>';
+   content+='</div>';
+ }
+ $('detail').innerHTML=content;
+ $('mobileDetail').innerHTML='<span>'+t.code+' · '+range(s)+'</span><span>상세 보기 '+ico('arrow')+'</span>';
+}
+function render(){
+ const list=$('list'), scroll=list.scrollTop;
+ $('day').innerHTML=choices(3,i=>dayText[i],s.day);
+ $('start').innerHTML=choices(26,i=>t24(i+18),s.start-18);
+ $('length').innerHTML=choices(Math.min(8,44-s.start),i=>duration(i+1),s.len-1);
+ $('count').textContent=s.bookings.length;
+ const visibleSeats=seats.filter(visible), n=seats.filter(avail).length;
+ $('countText').innerHTML='<strong>'+n+'개 가능</strong> · '+(s.zone==='all'?'전체 ':labels[s.zone]+' ')+visibleSeats.length+'개 · '+range(s);
+ $('filters').innerHTML=Object.entries(labels).map(([key,label])=>'<button data-act="zone" data-value="'+key+'" aria-pressed="'+(s.zone===key)+'">'+label+'</button>').join('');
+ document.querySelectorAll('[data-act=view]').forEach(btn=>btn.setAttribute('aria-pressed',s.mode===btn.dataset.value));
+ $('drawing').hidden=s.mode!=='map';
+ list.hidden=s.mode!=='list';
+ if(s.mode==='map') drawMap();
+ else {
+  list.innerHTML=visibleSeats.map(t=>{
+   const kind=stateOf(t.code);
+   return '<button class="tile" data-act="pick" data-value="'+t.code+'" aria-pressed="'+(s.selected===t.code)+'"><span class="row"><strong>'+t.code+'</strong><span class="status '+kind+'">'+(kind==='free'?'가능':statuses[kind])+'</span></span><small>'+labels[t.zone]+' · '+(t.zone==='M'?t.capacity+'인':'콘센트')+'</small></button>';
+  }).join('');
+  list.scrollTop=scroll;
+ }
+ $('editNotice').hidden=!s.edit;
+ if(s.edit)$('editLabel').textContent=s.bookings.find(x=>x.id===s.edit).code+' 예약 변경 중 · 변경을 확정할 때까지 원래 예약이 유지됩니다.';
+ showDetail();
+}
+let toastTimer;
+function announce(txt){
+ $('live').textContent=txt;
+ if($('drawer').open||$('modal').open)return;
+ $('toast').textContent=txt;clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('toast').textContent='',3100);
+}
+function focusSelected(){
+ const scope=$(s.mode==='map'?'drawing':'list');
+ scope.querySelector('[data-act="pick"][data-value="'+s.selected+'"]')?.focus({preventScroll:true});
+}
+function drawer(open){
+ if(!open||!mobile.matches){if($('drawer').open)$('drawer').close();$('desktopDetail').append($('detail'));return}
+ $('drawer').append($('detail'));
+ if(!$('drawer').open)$('drawer').showModal();
+ $('drawer').scrollTop=0;
+}
+$('drawer').addEventListener('close',()=>{if(!$('drawer').open){$('desktopDetail').append($('detail'));if(!$('modal').open)focusSelected()}});
+const btn=(act,label,cl="secondary",value="")=>'<button data-act="'+act+'" class="'+cl+'" data-value="'+value+'">'+label+'</button>';
+function popup(title,html){
+ drawer(false);
+ $('modal').innerHTML='<div class="row"><h2 id="modalTitle">'+title+'</h2>'+btn("close",'<span class="sr">닫기</span>'+ico('x'),'x')+'</div>'+html;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+ $('modal').querySelector('button')?.focus({preventScroll:true});
+}
+$('modal').addEventListener('close',()=>{if(!$('modal').open&&!$('drawer').open)focusSelected()});
+function reservations(){
+ const items=[...s.bookings].sort((a,b)=>a.day-b.day||a.start-b.start);
+ popup('내 예약 '+items.length+'건',items.length?items.map(b=>'<div class="bookingrow"><strong>'+b.code+' · '+labels[ref(b.code).zone]+' · '+b.people+'인</strong><p>'+dayrange(b)+'</p><div class="buttonrow">'+btn('edit','변경','secondary',b.id)+btn('cancel','취소','secondary',b.id)+'</div></div>').join(''):'<p class="desc">아직 예약한 공간이 없습니다.</p>'+btn('close','자리 둘러보기','primary full'));
+}
+function pick(code){
+ const t=ref(code);
+ if(!t)return;
+ s.selected=code;
+ s.people=Math.min(t.capacity,s.people);
+ render();
+ if(mobile.matches)drawer(true);else focusSelected();
+ $('live').textContent=code+' '+statuses[stateOf(code)]+' · '+dayrange(s);
+}
+function changePeriod(){
+ const t=ref(s.selected);
+ const prior=stateOf(t.code);
+ s.day=+$('day').value;
+ s.start=18+(+$('start').value);
+ const req=1+(+$('length').value);
+ s.len=Math.min(req,44-s.start);
+ const hint=[];
+ if(req!==s.len)hint.push('마감은 22시입니다. 이용 시간을 '+duration(s.len)+'으로 조정했습니다.');
+ if(prior==='free'&&!avail(t)&&!existing()){
+  const next=seats.find(avail);
+  if(next){s.selected=next.code;s.people=1;hint.push(t.code+'을 선택할 수 없어 '+next.code+'을 표시합니다.')}
+ }
+ render();if(hint.length)announce(hint.join(' '));
+}
+document.addEventListener('change',ev=>{
+ if(['start','day','length'].includes(ev.target.id))changePeriod();
+ if(ev.target.id==='party')s.people=1+(+ev.target.value);
+});
+function execute(act,value){
+ switch(act){
+ case 'pick':pick(value);break;
+ case 'zone':{
+  s.zone=value;
+  if(!visible(ref(s.selected))){s.selected=(seats.find(avail)||seats.find(visible)).code;s.people=1}
+  render();$('list').scrollTop=0;
+  document.querySelector('[data-act=zone][data-value="'+s.zone+'"]')?.focus({preventScroll:true});
+  break;
+ }
+ case 'view':s.mode=value;render();if(value==='list')$('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});break;
+ case 'detail':drawer(true);break;
+ case 'closeDrawer':drawer(false);break;
+ case 'close':$('modal').close();break;
+ case 'mine':reservations();break;
+ case 'reset':s=initial();drawer(false);render();$('drawing').scrollLeft=0;$('list').scrollTop=0;announce('예시 일정을 초기화했습니다.');break;
+ case 'race':
+ case 'book':{
+   if(stateOf(s.selected)!=='free'||existing()){render();return}
+   if(act==='race'){
+    if(!canRace())return;
+    s.slots.push({day:s.day,start:s.start,len:s.len,code:s.selected,kind:'taken'});
+    render();$('detail').querySelector('.alt button')?.focus({preventScroll:true});
+    announce(s.selected+' 예약 충돌을 재현했습니다.');break;
+   }
+   const editing=!!s.edit;
+   const b={day:s.day,start:s.start,len:s.len,code:s.selected,people:s.people,id:s.edit||s.nextId++};
+   s.bookings=s.bookings.filter(o=>o.id!==s.edit);s.bookings.push(b);s.edit=0;
+   render();popup(editing?'예약을 변경했습니다':'예약을 확정했습니다','<p class="desc"><strong>'+b.code+' · '+labels[ref(b.code).zone]+' · '+b.people+'인</strong><br>'+dayrange(b)+'<br>이 시안에서만 적용되는 가상 예약입니다.</p><div class="buttonrow">'+btn("close","돌아가기")+btn("mine","내 예약","primary")+'</div>');break;
+ }
+ case 'edit':{
+   const b=s.bookings.find(b=>b.id===+value);if(!b)return;
+   Object.assign(s,{day:b.day,start:b.start,len:b.len,people:b.people,selected:b.code,zone:'all',edit:b.id});
+   $('modal').close();render();$('start').focus();break;
+ }
+ case 'stopEdit':s.edit=0;render();announce('원래 예약을 유지했습니다.');break;
+ case 'cancel':{
+   const b=s.bookings.find(b=>b.id===+value);if(!b)return;
+   popup(b.code+' 예약을 취소할까요?','<p class="desc">'+dayrange(b)+'<br>취소하면 다른 사람이 이 시간에 예약할 수 있습니다.</p><div class="buttonrow">'+btn("mine","유지")+btn('doCancel','예약 취소','danger',b.id)+'</div>');break;
+ }
+ case 'doCancel':{
+   const b=s.bookings.find(b=>b.id===+value);if(!b)return;
+   s.bookings=s.bookings.filter(o=>o.id!==b.id);if(b.id===s.edit)s.edit=0;
+   $('modal').close();render();announce(b.code+' 예약을 취소했습니다.');break;
+ }
+ }
+}
+document.addEventListener('click',ev=>{const item=ev.target.closest('[data-act]');if(item)execute(item.dataset.act,item.dataset.value)});
+$('map').addEventListener('keydown',ev=>{const el=ev.target.closest('[data-act=pick]');if(el&&['Enter',' '].includes(ev.key)){ev.preventDefault();pick(el.dataset.value)}});
+mobile.addEventListener('change',ev=>{drawer(false);s.mode=ev.matches?'list':'map';render()});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+.login-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1.45vw, 24px);
+}
+.film-link {
+  background: #e4f2e9;
+  color: #005942;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  font-size: 14px;
+  font-weight: 670;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+.film-link:hover {
+  background: #d2eede;
+}
+.film-link span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
+}
+.modal.film-dialog {
+  width: min(93vw, 1080px, max(620px, (100dvh - 301px) * 16 / 9));
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+.film-dialog .modal-body {
+  padding: 18px 24px 22px;
+}
+.film-dialog .modal-heading {
+  margin-bottom: 14px;
+}
+.film-dialog .modal-heading h2 {
+  font-size: 21px;
+}
+.film-frame,
+.film-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: #102f28;
+  color: white;
+}
+.film-frame {
+  position: relative;
+}
+.film-loading,
+.film-fallback {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  padding: 10px 20px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.film-fallback button {
+  background: var(--soft);
+  color: var(--green);
+  padding: 10px 14px;
+}
+.film-chapters {
+  display: flex;
+  gap: 7px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.film-chapters button {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 42px;
+  border: 1px solid #dee8e1;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.film-chapters span {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.film-chapters [aria-current='step'] {
+  background: var(--mint);
+  color: var(--deep);
+  border-color: #bde6d0;
+}
+.film-notes {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #50655d;
+  word-break: keep-all;
+}
+.film-files a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 40px;
+}
+.film-files a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .login-actions {
+    gap: 8px;
+  }
+  .login-actions .help-link {
+    padding: 10px 6px;
+    margin-right: -6px;
+    gap: 5px;
+  }
+  .film-link {
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 13px;
+    min-height: 39px;
+  }
+  .film-dialog .modal-body {
+    padding: 12px 14px 16px;
+  }
+  .film-dialog .modal-heading {
+    margin: 0 4px 9px;
+  }
+  .film-dialog .modal-heading h2 {
+    font-size: 18px;
+  }
+  .film-chapters {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  .film-chapters button {
+    font-size: 13px;
+    min-height: 41px;
+    padding: 0 8px;
+  }
+  .film-notes {
+    font-size: 13px;
+  }
+}
+@media (max-width: 480px) {
+  .login-actions .help-link {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .login-actions .help-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .login-actions .help-link svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 359px) {
+  .film-link span {
+    display: none;
+  }
+  .film-link {
+    padding: 0 9px;
+  }
+  .login-actions {
+    gap: 3px;
+  }
+}
+
+.film-files {
+  position: relative;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--green);
+  word-break: keep-all;
+}
+.film-files summary {
+  cursor: pointer;
+  width: fit-content;
+  line-height: 40px;
+  font-weight: 650;
+  border-radius: 6px;
+}
+.film-files summary:focus-visible {
+  outline: 3px solid #20967b;
+  outline-offset: 3px;
+}
+.film-files ol {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--ink);
+}
+.film-files li {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.film-files li span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

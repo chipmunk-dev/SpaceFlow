@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+case "${1:-start}" in
+  start)
+    if [ ! -f .env ]; then
+      docker run --rm -v "$PWD:/work" -w /work node:24-bookworm-slim node infra/initialize.mjs
+    fi
+    docker compose up -d --build --wait --wait-timeout 480
+    printf "SpaceFlow is ready at http://%s\n" "$(docker compose port gateway 80)"
+    ;;
+  stop) docker compose -f compose.demo.yaml stop; docker compose stop ;;
+  test)
+    docker compose exec -T api vendor/bin/phpunit
+    docker compose exec -T web npm test
+    ;;
+  build) docker compose exec -T web npm run build ;;
+  demo)
+    docker compose exec -T web npm run build:demo
+    docker compose -f compose.demo.yaml up -d --wait
+    echo "Demo is ready at http://127.0.0.1:8089"
+    ;;
+  qa) docker compose -p spaceflow-qa -f compose.yaml -f compose.browser.yaml up -d --build --wait --wait-timeout 480 ;;
+  qa-stop) docker compose -p spaceflow-qa -f compose.yaml -f compose.browser.yaml down ;;
+  logs) docker compose logs --tail=60 ;;
+  *) echo "Usage: sh spaceflow [start|stop|test|build|demo|qa|qa-stop|logs]"; exit 2 ;;
+esac
