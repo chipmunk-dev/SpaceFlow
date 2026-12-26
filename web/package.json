@@ -2,7 +2,7 @@
   "name": "spaceflow-web",
   "private": true,
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -14,8 +14,8 @@
     "e2e": "playwright test",
     "build:demo": "vite build --mode demo && node scripts/prepare-demo.mjs && node scripts/check-demo.mjs",
     "verify:public": "node scripts/check-demo.mjs && node scripts/verify-public.mjs",
-    "format": "prettier --write src tests scripts *.ts *.cjs index.html",
-    "format:check": "prettier --check src tests scripts *.ts *.cjs index.html"
+    "format": "prettier --write src tests scripts *.ts *.cjs index.html portfolio/index.html",
+    "format:check": "prettier --check src tests scripts *.ts *.cjs index.html portfolio/index.html"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

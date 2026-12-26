@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
     license: { fileName: 'THIRD-PARTY-NOTICES.txt' },
     outDir: mode === 'demo' ? 'dist' : 'dist-local',
     rolldownOptions: {
+      input: mode === 'demo' ? ['index.html', 'portfolio/index.html'] : 'index.html',
       output: {
         codeSplitting: {
           groups: [

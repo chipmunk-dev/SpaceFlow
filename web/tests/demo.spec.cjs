@@ -286,3 +286,131 @@ test('mobile film deep link handles a failed download and returns to the demo wi
   await choose(page, 0)
   await expect(page.locator('.space-item')).toHaveCount(24)
 })
+
+test('portfolio links to the same demo, film and public repository and downloads the packaged PDF', async ({
+  page,
+  baseURL,
+}) => {
+  const { readFileSync } = require('node:fs')
+  const { join } = require('node:path')
+  await page.goto('/')
+  await page.locator('.intro-link').click()
+  await expect(page).toHaveURL(baseURL + '/portfolio/')
+  await expect(page).toHaveTitle(/SpaceFlow · 3D 좌석 예약 풀스택 포트폴리오/)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/portfolio\/$/)
+  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/chipmunk-dev/SpaceFlow',
+  )
+  await expect(page.locator('.cta .primary')).toHaveAttribute('href', '/')
+  await expect(page.locator('.cta .secondary')).toHaveAttribute('href', '/?video=1')
+  const file = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'PDF 저장' }).click()
+  const download = await file
+  expect(download.suggestedFilename()).toBe('SpaceFlow-Portfolio.pdf')
+  expect(await download.failure()).toBeNull()
+  const path = await download.path()
+  expect(readFileSync(path).equals(readFileSync(join(__dirname, '../portfolio/SpaceFlow.pdf')))).toBe(true)
+  await page.locator('.cta .primary').click()
+  await expect(page.locator('.sign-card')).toBeVisible()
+  await choose(page, 0)
+  await expect(page.locator('.portfolio-link')).toHaveAttribute('href', '/portfolio/')
+  await expect(page.locator('.portfolio-link')).toHaveAttribute('target', '_blank')
+})
+
+test('portfolio gallery keeps the zoom focus, keyboard navigation and mobile panning independent', async ({
+  page,
+  baseURL,
+}) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => {
+    if (
+      new URL(req.url()).origin !== baseURL ||
+      req.method() !== 'GET' ||
+      ['fetch', 'xhr', 'media', 'websocket'].includes(req.resourceType()) ||
+      req.url().endsWith('.pdf')
+    )
+      errors.push(req.url())
+  })
+  await page.goto('/portfolio')
+  await expect(page).toHaveURL(baseURL + '/portfolio/')
+  const preview = page.locator('.preview')
+  const active = page.locator('[data-shot]:visible')
+  for (const shot of ['floor', 'conflict', 'capacity', 'hours', 'review']) {
+    const step = page.locator('[data-view="' + shot + '"]')
+    await step.click()
+    await expect(step).toHaveAttribute('aria-pressed', 'true')
+    await expect(active).toHaveAttribute('data-shot', shot)
+    await expect.poll(() => active.evaluate((img) => img.naturalWidth)).toBe(1800)
+  }
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('[data-view=floor]')).toBeFocused()
+  await preview.click()
+  await expect(dialog(page)).toHaveAccessibleName('3D 좌석 찾기')
+  await page.keyboard.press('ArrowLeft')
+  await expect(dialog(page)).toHaveAccessibleName('변경 검토')
+  await btn(dialog(page), '다음 화면').click()
+  await expect(dialog(page)).toHaveAccessibleName('3D 좌석 찾기')
+  await page.keyboard.press('Escape')
+  await expect(preview).toBeFocused()
+  for (const [width, height] of [
+    [844, 390],
+    [768, 1024],
+    [390, 844],
+    [320, 640],
+  ]) {
+    await page.setViewportSize({ width, height })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await preview.click()
+    await expect(dialog(page)).toBeVisible()
+    expect(
+      await dialog(page).evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+      ),
+    ).toBe(true)
+    const region = dialog(page).getByRole('region', { name: '확대 화면' })
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+    await region.focus()
+    const left = await region.evaluate((el) => el.scrollLeft)
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(left)
+    await expect(dialog(page)).toHaveAccessibleName('3D 좌석 찾기')
+    await btn(dialog(page), '닫기').click()
+  }
+  await page.locator('[data-view=conflict]').click()
+  await expect(page.locator('.mobile-explanation')).toContainText('2.25m')
+  expect(errors).toEqual([])
+})
+
+test('the portfolio timeline demonstrates partial, exact and adjacent reservations without sending requests', async ({
+  page,
+}) => {
+  const writes = []
+  page.on('request', (req) => {
+    if (req.method() !== 'GET' || ['fetch', 'xhr', 'eventsource', 'websocket'].includes(req.resourceType()))
+      writes.push(req.url())
+  })
+  await page.goto('/portfolio/#design')
+  const verdict = page.getByRole('status')
+  const existing = page.locator('.existing span')
+  const candidate = page.locator('.candidate span')
+  for (const [time, minutes] of [
+    ['09:30', 30],
+    ['10:00', 60],
+    ['10:30', 30],
+    ['11:00', 0],
+  ]) {
+    const start = btn(page, time)
+    await start.click()
+    await expect(start).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.times [aria-pressed=true]')).toHaveCount(1)
+    await expect(verdict).toContainText(minutes ? '409 · 예약 충돌' : '201 · 예약 가능')
+    await expect(verdict).toContainText(minutes ? minutes + '분이 겹칩니다' : '11:00부터 12:00까지')
+    const a = await existing.boundingBox(),
+      b = await candidate.boundingBox()
+    const overlap = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
+    expect(Math.round((60 * overlap) / a.width)).toBe(minutes)
+  }
+  expect(writes).toEqual([])
+})

@@ -16,7 +16,13 @@ let count = 0
 let size = 0
 
 async function check(file) {
-  const url = canonical + '/' + (file === 'index.html' ? '' : file.split(sep).join('/'))
+  const url =
+    canonical +
+    '/' +
+    file
+      .split(sep)
+      .join('/')
+      .replace(/(^|\/)index\.html$/, '$1')
   const src = readFileSync(join('dist', file))
   const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(30000) })
   assert.equal(response.status, 200, url)
@@ -27,13 +33,14 @@ async function check(file) {
   )
   const header = (name) => response.headers.get(name) ?? ''
   assert.equal(header('x-content-type-options'), 'nosniff', file)
-  if (file === 'index.html') {
+  if (file.endsWith('index.html')) {
     const csp = header('content-security-policy')
     assert.match(csp, /script-src 'self';/)
     assert.match(csp, /media-src 'self' blob:;/)
     assert.match(csp, /frame-ancestors 'none'/)
     assert.ok(!header('set-cookie'), 'Expected a public static response without sign-in')
   }
+  if (file.endsWith('.pdf')) assert.match(header('content-type'), /^application\/pdf\b/i)
   if (file.endsWith('.mp4')) assert.match(header('content-type'), /^video\/mp4\b/i)
   if (file.endsWith('.vtt')) assert.match(header('content-type'), /^text\/vtt\b/i)
   if (file.endsWith('.jpg')) assert.match(header('content-type'), /^image\/jpeg\b/i)

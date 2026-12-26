@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8faf7" />
+    <meta
+      name="description"
+      content="공유 오피스의 같은 자리를 두 사람이 선택하면 어떻게 될까요? SpaceFlow의 3D 예약 화면과 Laravel·MySQL 동시성 설계, 테스트 결과를 살펴보세요."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="SpaceFlow · 3D 좌석 예약 풀스택 포트폴리오" />
+    <meta
+      property="og:description"
+      content="한 자리에 한 건만. PHP와 MySQL의 중복 예약 방지, React와 Three.js의 공간 탐색을 한 프로젝트에서 구현했습니다."
+    />
+    <meta property="og:image" content="https://spaceflow.cold-swallow.workers.dev/media/share.jpg" />
+    <meta property="og:image:alt" content="서로 다른 두 회원이 창가 좌석 B03을 선택하는 모습" />
+    <meta property="og:url" content="https://spaceflow.cold-swallow.workers.dev/portfolio/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://spaceflow.cold-swallow.workers.dev/portfolio/" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <title>SpaceFlow · 3D 좌석 예약 풀스택 포트폴리오</title>
+    <script type="module" src="../src/portfolio.ts"></script>
+  </head>
+  <body id="top">
+    <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="forward" viewBox="0 0 24 24"><path d="M3.5 12H20m-7-7 7 7-7 7" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19" /></symbol>
+    </svg>
+    <a class="skip" href="#content">본문으로 이동</a>
+    <header class="masthead">
+      <div class="bound mast-inner">
+        <a href="#top" class="brand"><img src="/mark.svg" alt="" width="34" height="34" />SpaceFlow</a>
+        <nav aria-label="프로젝트 목차">
+          <a href="#experience">주요 기능</a>
+          <a href="#design">예약 설계</a>
+          <a href="#evidence">검증 결과</a>
+        </nav>
+        <div class="actions">
+          <a href="https://github.com/chipmunk-dev/SpaceFlow" target="_blank" rel="noopener noreferrer"
+            >GitHub <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+          <a
+            class="download"
+            href="/portfolio/SpaceFlow.pdf"
+            download="SpaceFlow-Portfolio.pdf"
+            aria-label="PDF 저장"
+            ><svg aria-hidden="true"><use href="#down" /></svg>PDF<span> 저장</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="content">
+      <div class="opening">
+        <section class="hero bound" aria-labelledby="headline">
+          <div class="hero-summary">
+            <p class="eyebrow">3D 공유 오피스 예약<span></span>개인 프로젝트</p>
+            <h1 id="headline">한 자리에는<br /><em>한 건의 예약만.</em></h1>
+            <p class="lead">
+              창가 자리를 3D로 둘러보고 예약합니다. 두 사람이 같은 시간에 같은 자리를 고르면 한 명에게는
+              예약을 확정하고, 다른 한 명에게는 가까운 빈자리를 제안합니다.
+            </p>
+            <div class="cta">
+              <a href="/" class="primary"
+                >직접 체험하기 <svg aria-hidden="true"><use href="#forward" /></svg
+              ></a>
+              <a href="/?video=1" class="secondary"
+                ><svg aria-hidden="true"><use href="#play" /></svg>시연 영상 <span>1:00</span></a
+              >
+            </div>
+          </div>
+          <div class="model">
+            <img
+              src="/lounge.webp"
+              width="1536"
+              height="1024"
+              alt="큰 창과 나무 책상, 유리 회의실로 구성된 공유 오피스 일러스트"
+              fetchpriority="high"
+            />
+          </div>
+        </section>
+        <dl class="stack bound">
+          <div>
+            <dt>백엔드</dt>
+            <dd>PHP 8.4 · Laravel 13</dd>
+          </div>
+          <div>
+            <dt>데이터베이스</dt>
+            <dd>MySQL 8.4</dd>
+          </div>
+          <div>
+            <dt>프론트엔드</dt>
+            <dd>React 19 · TypeScript</dd>
+          </div>
+          <div>
+            <dt>3D 렌더링</dt>
+            <dd>Three.js · React Three Fiber</dd>
+          </div>
+        </dl>
+      </div>
+
+      <section class="tour bound" id="experience" aria-labelledby="tour-title">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">주요 기능</p>
+            <h2 id="tour-title">예약부터 공간 운영까지</h2>
+          </div>
+          <p>회원과 운영자가 사용하는 실제 화면입니다. <br />화면을 선택하면 크게 볼 수 있습니다.</p>
+        </div>
+        <div class="tour-layout">
+          <div class="tour-steps" role="group" aria-label="화면 선택">
+            <button type="button" aria-pressed="true" aria-controls="screens" data-view="floor">
+              <span class="num">01</span><span>3D 좌석 찾기</span>
+              <small
+                >좌석 22개와 회의실 2개를 탐색합니다. 지도와 목록을 오갈 때도 선택한 자리와 조건이
+                유지됩니다.</small
+              >
+            </button>
+            <button type="button" aria-pressed="false" aria-controls="screens" data-view="conflict">
+              <span class="num">02</span><span>빈자리 제안</span>
+              <small
+                >창가 B03이 먼저 예약되면 같은 시간에 쓸 수 있는 B04를 제안합니다. 2.25m 떨어진 창가 좌석으로
+                전원도 있습니다.</small
+              >
+            </button>
+            <button type="button" aria-pressed="false" aria-controls="screens" data-view="capacity">
+              <span class="num">03</span><span>배치와 정원</span>
+              <small
+                >좌석을 드래그하거나 방향키로 이동합니다. 회의실 정원을 바꾸면 3D 미리보기에도 의자 수가
+                반영됩니다.</small
+              >
+            </button>
+            <button type="button" aria-pressed="false" aria-controls="screens" data-view="hours">
+              <span class="num">04</span><span>영업시간</span>
+              <small
+                >요일별 개점·마감 시각과 휴무일을 정합니다. 적용일을 예약해 두면 해당 날짜부터 새 시간표를
+                사용합니다.</small
+              >
+            </button>
+            <button type="button" aria-pressed="false" aria-controls="screens" data-view="review">
+              <span class="num">05</span><span>변경 검토</span>
+              <small
+                >저장 전 영향받는 일정을 확인합니다. 검토하는 사이에 들어온 예약도 저장 시점에 다시
+                검사합니다.</small
+              >
+            </button>
+          </div>
+          <div class="stage" id="screens">
+            <button class="preview" type="button" aria-haspopup="dialog" aria-label="선택한 화면 확대">
+              <img
+                data-shot="floor"
+                data-center="0.39"
+                src="./screens/floor.webp"
+                width="1800"
+                height="1280"
+                alt="창가 B03과 이용 시간을 표시한 성수 라운지 배치도"
+                loading="lazy"
+              />
+              <img
+                data-shot="conflict"
+                data-center="0.83"
+                hidden
+                src="./screens/conflict.webp"
+                width="1800"
+                height="1280"
+                alt="B03 예약 충돌 안내와 대체 좌석 B04의 거리"
+                loading="lazy"
+              />
+              <img
+                data-shot="capacity"
+                data-center="0.77"
+                hidden
+                src="./screens/capacity.webp"
+                width="1800"
+                height="1280"
+                alt="도면에서 M01 회의실 정원을 5명으로 변경하는 화면"
+                loading="lazy"
+              />
+              <img
+                data-shot="hours"
+                data-center="0.35"
+                hidden
+                src="./screens/hours.webp"
+                width="1800"
+                height="1280"
+                alt="월요일 개점 시각을 8시 30분으로 바꾼 운영자 시간표"
+                loading="lazy"
+              />
+              <img
+                data-shot="review"
+                data-center="0.5"
+                hidden
+                src="./screens/review.webp"
+                width="1800"
+                height="1280"
+                alt="좌석 위치와 정원, 영업시간 변경이 기존 예약에 미치는 영향 검토"
+                loading="lazy"
+              />
+              <span
+                ><svg aria-hidden="true"><use href="#expand" /></svg
+              ></span>
+            </button>
+            <p class="mobile-explanation" aria-live="polite"></p>
+          </div>
+        </div>
+        <dialog id="zoom" aria-labelledby="shot-caption">
+          <div class="image-bar">
+            <strong id="shot-caption" aria-live="polite"></strong>
+            <div>
+              <button type="button" aria-label="이전 화면">
+                <svg class="reverse" aria-hidden="true"><use href="#forward" /></svg>
+              </button>
+              <button type="button" aria-label="다음 화면">
+                <svg aria-hidden="true"><use href="#forward" /></svg>
+              </button>
+              <button type="button" aria-label="닫기" autofocus>
+                <svg aria-hidden="true"><use href="#close" /></svg>
+              </button>
+            </div>
+          </div>
+          <div
+            class="zoom-body"
+            tabindex="0"
+            role="region"
+            aria-label="확대 화면"
+            aria-describedby="zoom-help"
+          >
+            <img alt="" width="1800" height="1280" />
+          </div>
+          <p id="zoom-help">화면을 밀거나 방향키를 눌러 이동하세요.</p>
+        </dialog>
+      </section>
+
+      <section class="design" id="design" aria-labelledby="logic-title">
+        <div class="bound design-grid">
+          <div>
+            <p class="eyebrow">예약 설계</p>
+            <h2 id="logic-title">겹치는 30분도 <br />놓치지 않도록</h2>
+            <p>
+              오전 10시부터 11시까지 예약된 B03에 새 요청이 들어오면 어떻게 될까요? 예시에서 시작 시간을 바꿔
+              보세요.
+            </p>
+            <p>
+              Laravel이 저장 직전에 좌석을 잠그고, MySQL이 공간과 회원별로 30분 단위의 중복 점유를 막습니다.
+            </p>
+            <a
+              class="inline"
+              href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/api/app/Services/ReservationService.php"
+              target="_blank"
+              rel="noopener noreferrer"
+              >PHP 예약 코드 <svg aria-hidden="true"><use href="#out" /></svg
+            ></a>
+          </div>
+          <div class="slot-example">
+            <div class="slot-head">
+              <strong>B03 <span>창가 · 1인석</span></strong
+              ><span>예약 규칙 예시</span>
+            </div>
+            <div class="timeline" aria-hidden="true">
+              <div class="ticks">
+                <span>09:30</span><span>10:00</span><span>10:30</span><span>11:00</span><span>11:30</span
+                ><span>12:00</span>
+              </div>
+              <div class="band existing"><span>기존 예약</span></div>
+              <div class="band candidate"><span>새 요청</span></div>
+            </div>
+            <fieldset>
+              <legend>새 예약 시작 시간 <span>1시간 이용</span></legend>
+              <div class="times">
+                <button type="button" aria-pressed="false" value="570">09:30</button>
+                <button type="button" aria-pressed="false" value="600">10:00</button>
+                <button type="button" aria-pressed="true" value="630">10:30</button>
+                <button type="button" aria-pressed="false" value="660">11:00</button>
+              </div>
+            </fieldset>
+            <div class="verdict" role="status" aria-atomic="true">
+              <strong>409 · 예약 충돌</strong>
+              <p>10:30부터 11:00까지 30분이 겹칩니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="evidence bound" id="evidence" aria-labelledby="proof-title">
+        <p class="eyebrow">검증 결과</p>
+        <h2 id="proof-title">20명이 한 자리를 요청한 결과</h2>
+        <p class="proof-summary">
+          독립된 MySQL 연결 20개로 같은 시간과 좌석을 요청하는 실험을 20회 반복했습니다. <br />매회 예약 1건과
+          점유 2개만 남았는지 데이터베이스에서 확인했습니다.
+        </p>
+        <dl class="numbers">
+          <div>
+            <dt>동시 예약 요청</dt>
+            <dd>400<span>건</span></dd>
+          </div>
+          <div>
+            <dt>예약 확정 · HTTP 201</dt>
+            <dd>20<span>건</span></dd>
+          </div>
+          <div>
+            <dt>중복 차단 · HTTP 409</dt>
+            <dd>380<span>건</span></dd>
+          </div>
+        </dl>
+        <p class="fine">
+          위 수치는 로컬 PHP 테스트에서 중복 예약을 검증한 결과입니다. 공개 체험판은 탭별 가상 데이터를
+          사용합니다.
+        </p>
+        <div class="resources">
+          <a
+            href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/api/tests/Feature/BookingConcurrencyTest.php"
+            target="_blank"
+            rel="noopener noreferrer"
+            >동시성 테스트 코드 <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+          <a
+            href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/docs/architecture.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >시스템 구성과 ERD <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+          <a
+            href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/docs/decisions.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >설계 결정과 한계 <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+          <a
+            href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/contracts/openapi.json"
+            target="_blank"
+            rel="noopener noreferrer"
+            >OpenAPI 명세 <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="bound">
+        <div class="disclosure">
+          <a
+            href="https://github.com/chipmunk-dev/SpaceFlow/blob/main/docs/AI-USAGE.md"
+            class="inline"
+            target="_blank"
+            rel="noopener noreferrer"
+            >AI 활용 내역 <svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+          <p>
+            기획·구현·테스트·문서와 영상 편집에 OpenAI Codex를 사용했습니다. 라운지 일러스트에는 OpenAI 이미지
+            생성, 영상 배경음에는 Sound를 사용했습니다. 예약 판정과 대안 정렬은 코드에 정의한 규칙으로
+            처리합니다.
+          </p>
+        </div>
+        <div class="end">
+          <a href="#top" class="brand"><img src="/mark.svg" alt="" width="28" height="28" />SpaceFlow</a>
+          <span>chipmunk-dev · v1.2</span>
+          <a class="inline" href="/portfolio/SpaceFlow.pdf" target="_blank" rel="noopener"
+            >PDF 보기<svg aria-hidden="true"><use href="#out" /></svg
+          ></a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

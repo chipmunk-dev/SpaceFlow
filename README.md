@@ -4,11 +4,15 @@
 
 SpaceFlow는 가상의 성수 라운지에서 좌석 22개와 회의실 2개를 탐색하고 예약하는 풀스택 프로젝트입니다. 한 사람이 창가 B03을 확정하면 다른 사람에게는 같은 시간에 2.25m 떨어진 B04를 제안합니다. 운영자는 기존 예약을 보호하면서 공간 배치와 영업시간을 조정할 수 있습니다.
 
-[**체험판 열기**](https://spaceflow.cold-swallow.workers.dev/) · [**1분 시연 영상**](https://spaceflow.cold-swallow.workers.dev/?video=1) · [설계와 ERD](docs/architecture.md) · [OpenAPI](contracts/openapi.json) · [검증 기록](docs/verification.md)
+[**프로젝트 소개**](https://spaceflow.cold-swallow.workers.dev/portfolio/) · [**포트폴리오 PDF**](https://spaceflow.cold-swallow.workers.dev/portfolio/SpaceFlow.pdf) · [**체험판 열기**](https://spaceflow.cold-swallow.workers.dev/) · [**1분 시연 영상**](https://spaceflow.cold-swallow.workers.dev/?video=1)
+
+[설계와 ERD](docs/architecture.md) · [기술 선택과 한계](docs/decisions.md) · [OpenAPI](contracts/openapi.json) · [검증 기록](docs/verification.md)
 
 ![3D 배치도에서 창가 B03을 선택하고 이용 시간과 전원 설비를 확인하는 화면](docs/images/map.png)
 
 ## 먼저 볼 장면
+
+[프로젝트 소개](https://spaceflow.cold-swallow.workers.dev/portfolio/)에서 다섯 가지 화면을 확대하고 B03의 시작 시간을 바꿔 예약 충돌을 확인할 수 있습니다. [두 쪽짜리 PDF](web/portfolio/SpaceFlow.pdf)에는 실험 결과와 해당 PHP 코드로 연결되는 링크를 담았습니다.
 
 | 보고 싶은 내용 | 확인 방법 |
 | --- | --- |
@@ -47,12 +51,12 @@ Linux와 WSL에서는 각각 `sh spaceflow start`, `sh spaceflow test`, `sh spac
 | --- | --- | --- |
 | 로컬 앱 | PHP 8.4 · Laravel 13 · Sanctum · MySQL 8.4 · Nginx | [127.0.0.1:8088](http://127.0.0.1:8088/) |
 | 웹 화면 | React 19 · TypeScript · Three.js · React Three Fiber · TanStack Query · Zustand | 로컬 앱과 정적 체험판에서 공유 |
-| 정적 미리보기 | Vite · Nginx | [127.0.0.1:8089](http://127.0.0.1:8089/) |
+| 정적 미리보기 | Vite · Nginx | [체험판](http://127.0.0.1:8089/) · [소개 페이지](http://127.0.0.1:8089/portfolio/) |
 
-[실행과 계정 안내](docs/guide.md) · [브라우저 테스트](web/tests) · [배포와 영상 제작](docs/release.md) · [초기 기획안](PLAN.md)
+[실행과 계정 안내](docs/guide.md) · [브라우저 테스트](web/tests) · [배포와 영상 제작](docs/release.md) · [PDF 제작과 검증](tools/portfolio/README.md) · [초기 기획안](PLAN.md)
 
 ## 공개 범위와 AI 활용
 
 공개판은 Cloudflare Workers Static Assets의 기본 도메인에 정적 파일만 올립니다. 서버, 외부 데이터베이스, 외부 AI 호출을 추가하지 않아 공개 시점의 **월 추가 운영비는 0원**입니다. [요금 기준](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 
-OpenAI Codex를 기획·구현·테스트·문서·영상 편집에, OpenAI 이미지 생성을 라운지 일러스트에, Sound를 배경음에 사용했습니다. 예약 판정은 트랜잭션과 DB 제약, 대안 정렬은 구역·설비·거리 규칙에 따릅니다. [AI 활용 범위와 검증](docs/AI-USAGE.md)
+OpenAI Codex를 기획·구현·테스트·기술 문서·포트폴리오 제작과 영상 편집에, OpenAI 이미지 생성을 라운지 일러스트에, Sound를 배경음에 사용했습니다. 예약 판정은 트랜잭션과 DB 제약, 대안 정렬은 구역·설비·거리 규칙에 따릅니다. [AI 활용 범위와 검증](docs/AI-USAGE.md)

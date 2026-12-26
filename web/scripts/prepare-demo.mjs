@@ -33,3 +33,12 @@ const index = readFileSync('dist/index.html', 'utf8')
   .replace(/<title>[^<]*<\/title>/, '<title>' + title + '</title>')
 assert.ok(index.includes('og:title'))
 writeFileSync('dist/index.html', index)
+
+const overview = 'dist/portfolio/index.html'
+const projectPage = readFileSync(overview, 'utf8').replaceAll(
+  'https://spaceflow.cold-swallow.workers.dev',
+  origin,
+)
+assert.ok(projectPage.includes(origin + '/portfolio/'))
+writeFileSync(overview, projectPage)
+copyFileSync('portfolio/SpaceFlow.pdf', 'dist/portfolio/SpaceFlow.pdf')

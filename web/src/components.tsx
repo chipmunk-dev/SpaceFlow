@@ -117,7 +117,14 @@ export function Footer({ info }: { info: () => void }) {
   return (
     <footer className="foot">
       <span>
-        SpaceFlow <span className="foot-sep">·</span> 개인 포트폴리오
+        SpaceFlow <span className="foot-sep">·</span>{' '}
+        {isDemo ? (
+          <a href="/portfolio/" target="_blank" rel="noopener" className="portfolio-link">
+            프로젝트 소개 <ArrowUpRight size={13} />
+          </a>
+        ) : (
+          '개인 포트폴리오'
+        )}
       </span>
       <button onClick={info}>
         AI 활용 안내 <ArrowUpRight size={14} />

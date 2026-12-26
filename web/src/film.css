@@ -216,3 +216,36 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+.intro-link,
+.portfolio-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 610;
+  gap: 2px;
+  color: var(--green);
+  min-height: 38px;
+  text-decoration: none;
+}
+.portfolio-link {
+  font-size: inherit;
+  vertical-align: middle;
+  min-height: 32px;
+}
+.intro-link:hover,
+.portfolio-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 650px) {
+  .intro-link {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .portfolio-link svg {
+    display: none;
+  }
+}

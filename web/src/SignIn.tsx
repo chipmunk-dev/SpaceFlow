@@ -46,6 +46,11 @@ export function SignIn({ signedIn, help }: { signedIn: (user: Member) => void; h
       <header className="login-nav">
         <Brand />
         <div className={isDemo ? 'login-actions' : undefined}>
+          {isDemo && (
+            <a className="intro-link" href="/portfolio/">
+              프로젝트 소개
+            </a>
+          )}
           {isDemo && <DemoFilm />}
           <button className="help-link" onClick={help}>
             <CircleHelp size={18} />

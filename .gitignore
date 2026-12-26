@@ -17,6 +17,8 @@
 /output/
 *.log
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
 /tools/showcase/node_modules/
 /web/node_modules/
 /web/dist/

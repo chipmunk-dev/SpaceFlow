@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 const dir = 'dist'
 const required = new Set([
   'index.html',
+  'portfolio/index.html',
+  'portfolio/SpaceFlow.pdf',
   '_headers',
   'lounge.webp',
   'mark.svg',
@@ -27,16 +29,32 @@ const files = readdirSync(dir, { recursive: true })
   .map((name) => name.split(path.sep).join('/'))
 assert.ok(files.length < 500, 'Too many assets')
 for (const entry of required) assert.ok(files.includes(entry), 'Missing ' + entry)
+const overview = readFileSync(path.join(dir, 'portfolio/index.html'), 'utf8')
+for (const shot of ['floor', 'capacity', 'conflict', 'hours', 'review']) {
+  const asset = files.find((file) => file.startsWith('assets/' + shot + '-') && file.endsWith('.webp'))
+  assert.ok(asset && overview.includes('/' + asset), 'Missing portfolio screenshot for ' + shot)
+}
+assert.ok(overview.includes('href="/portfolio/SpaceFlow.pdf"') && overview.includes('href="/?video=1"'))
+assert.doesNotMatch(overview, /(?:src|srcset)="(?:https?:)?\/\//i)
+assert.deepEqual(readFileSync('dist/portfolio/SpaceFlow.pdf'), readFileSync('portfolio/SpaceFlow.pdf'))
 let bytes = 0
 let demo = false
 for (const file of files) {
   assert.ok(
-    required.has(file) || /^assets\/[\w.-]+-[\w-]{8,}\.(js|css|woff2)$/.test(file),
+    required.has(file) ||
+      /^assets\/(?:floor|capacity|conflict|hours|review)-[\w-]{8,}\.webp$/.test(file) ||
+      /^assets\/[\w.-]+-[\w-]{8,}\.(js|css|woff2)$/.test(file),
     'Unexpected public asset in ' + file,
   )
   const content = readFileSync(path.join(dir, file))
   bytes += content.length
   assert.ok(content.length > 0 && content.length < 5 * 1024 * 1024, file + ' is empty or 5 MiB or larger')
+  if (file === 'portfolio/SpaceFlow.pdf') {
+    assert.equal(content.toString('ascii', 0, 5), '%PDF-')
+    assert.ok(content.length < 1024 * 1024, 'Application attachment must fit in 1 MiB')
+    assert.doesNotMatch(content.toString('latin1'), /\/JavaScript\b|\/Launch\b|\/EmbeddedFile\b/)
+    continue
+  }
   if (file === 'media/spaceflow.mp4') {
     assert.equal(content.toString('ascii', 4, 8), 'ftyp')
     assert.ok(
